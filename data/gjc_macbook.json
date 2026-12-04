@@ -1,6 +1,6 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2026-12-04T09:42:25.659000Z",
+  "updated_at": "2026-12-04T09:44:31.916450Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
@@ -3485,11 +3485,11 @@
           },
           {
             "t": "2026-12-04T09:40:00Z",
-            "tokens": 919960
+            "tokens": 2291527
           }
         ],
-        "window_tokens": 12548235,
-        "window_cost": 4.6997
+        "window_tokens": 13919802,
+        "window_cost": 5.247
       },
       "usage_series": {
         "available": true,

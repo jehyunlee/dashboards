@@ -1,6 +1,6 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2026-12-11T05:38:46.778377Z",
+  "updated_at": "2026-12-11T05:40:55.534084Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
@@ -11,10 +11,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-10T05:40:00Z",
-            "tokens": 5179670
-          },
           {
             "t": "2026-12-10T05:45:00Z",
             "tokens": 28223893
@@ -1162,20 +1158,20 @@
           {
             "t": "2026-12-11T05:35:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2026-12-11T05:40:00Z",
+            "tokens": 0
           }
         ],
-        "window_tokens": 58179123,
-        "window_cost": 47.8609
+        "window_tokens": 52999453,
+        "window_cost": 45.3905
       },
       "usage_series": {
         "available": true,
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-10T05:40:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-10T05:45:00Z",
             "tokens": 0
@@ -2323,6 +2319,10 @@
           {
             "t": "2026-12-11T05:35:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2026-12-11T05:40:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -2335,10 +2335,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-10T05:40:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-10T05:45:00Z",
             "tokens": 0
@@ -3485,21 +3481,21 @@
           },
           {
             "t": "2026-12-11T05:35:00Z",
-            "tokens": 2801184
+            "tokens": 6113495
+          },
+          {
+            "t": "2026-12-11T05:40:00Z",
+            "tokens": 235534
           }
         ],
-        "window_tokens": 1031527935,
-        "window_cost": 388.8829
+        "window_tokens": 1035075780,
+        "window_cost": 391.1736
       },
       "usage_series": {
         "available": true,
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-10T05:40:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-10T05:45:00Z",
             "tokens": 0
@@ -4646,6 +4642,10 @@
           },
           {
             "t": "2026-12-11T05:35:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2026-12-11T05:40:00Z",
             "tokens": 0
           }
         ],
@@ -4677,10 +4677,6 @@
         "span_minutes": 1440,
         "points": [
           {
-            "t": "2026-12-10T05:40:00Z",
-            "tokens": 0
-          },
-          {
             "t": "2026-12-10T05:45:00Z",
             "tokens": 0
           },
@@ -5826,6 +5822,10 @@
           },
           {
             "t": "2026-12-11T05:35:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2026-12-11T05:40:00Z",
             "tokens": 0
           }
         ],
@@ -5839,10 +5839,6 @@
         "span_minutes": 1440,
         "points": [
           {
-            "t": "2026-12-10T05:40:00Z",
-            "tokens": 0
-          },
-          {
             "t": "2026-12-10T05:45:00Z",
             "tokens": 0
           },
@@ -6988,6 +6984,10 @@
           },
           {
             "t": "2026-12-11T05:35:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2026-12-11T05:40:00Z",
             "tokens": 0
           }
         ],

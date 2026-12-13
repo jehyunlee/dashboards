@@ -1,6 +1,6 @@
 {
   "host": "172.16.nate.com",
-  "updated_at": "2026-12-13T23:25:09.106958Z",
+  "updated_at": "2026-12-13T23:27:16.102790Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
@@ -3481,15 +3481,15 @@
           },
           {
             "t": "2026-12-13T23:20:00Z",
-            "tokens": 529076
+            "tokens": 719692
           },
           {
             "t": "2026-12-13T23:25:00Z",
-            "tokens": 0
+            "tokens": 813240
           }
         ],
-        "window_tokens": 447542444,
-        "window_cost": 193.4536
+        "window_tokens": 448546300,
+        "window_cost": 194.1913
       },
       "usage_series": {
         "available": true,

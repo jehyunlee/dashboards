@@ -34,6 +34,7 @@ git config core.hooksPath .githooks
 
 RUNTIME_REPORTER="$HOME/pc_agent/otel/gjc_usage_reporter.py"
 if [ -f "$RUNTIME_REPORTER" ] && [ -f ./tools/gjc_usage_reporter.py ]; then
+  cp ./tools/codex_usage.py ./tools/native_usage.py "$(dirname "$RUNTIME_REPORTER")/"
   cp ./tools/gjc_usage_reporter.py "$RUNTIME_REPORTER"
   chmod +x "$RUNTIME_REPORTER"
   if launchctl print "gui/$(id -u)/dev.jehyunlee.gjc-usage-reporter" >/dev/null 2>&1; then

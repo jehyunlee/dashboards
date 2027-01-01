@@ -116,7 +116,14 @@ PC_GJC_USAGE_ENDPOINT=http://localhost:4318/gjc/usage \
 python3 tools/gjc_usage_reporter.py
 ```
 
-Gajae Code는 OAuth/구독 기반 사용량이 provider Admin API에 보이지 않을 수 있어 세션 로그를 별도로 집계합니다.
+맥북의 `gjc_usage_reporter.py`는 `codex_usage.py`, `native_usage.py`와 같은 폴더에 설치합니다. 이 수집기는 GJC 외에도 다음 기록의 최근 30일 사용량을 읽고 최근 24시간을 5분 단위로 표시합니다.
+
+- Codex: `$CODEX_HOME`(기본 `~/.codex`)의 `sessions` 및 `archived_sessions`에서 누적값의 증가분만 집계
+- Claude Code: `$CLAUDE_CONFIG_DIR`(기본 `~/.claude`)의 `projects`에서 Claude 모델의 응답별 사용량을 한 번만 집계. 로컬 모델은 제외
+- Antigravity CLI: `~/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript.jsonl`에서 완료된 Gemini 응답을 집계. 복사본·분할 기록은 중복 합산하지 않음
+- Gemini CLI: `~/.gemini/tmp/**/chats/session-*.jsonl`에서 사용량을 집계
+
+독립 CLI 기록은 맥미니로 보내는 GJC 전송 큐와 분리합니다. 맥북은 `data` 작업 트리가 설정된 경우 집계값을 직접 게시합니다. 대화 본문·파일 경로·응답 식별자는 게시하지 않습니다. 구독 그래프의 마지막 사용 구간은 5분 구간의 시작 시각으로, 데이터 갱신 시각과 다릅니다. 원본 미연결·일부 누락·갱신 지연 상태라면 0으로 표시되더라도 실제 사용량이 없다고 볼 수 없습니다.
 
 실제 receiver와 LaunchAgent 구성은 개인 운영 환경에 속합니다. 핵심은 5분 bin 단위 JSON이 위 경로에 생성되어야 토큰 대시보드가 subscription/API 사용량 그래프를 채울 수 있다는 점입니다.
 

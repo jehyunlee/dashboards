@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Report Gajae Code (gjc) token usage to the Mac mini receiver and GitHub data branch.
+"""Publish local GJC, Codex, Claude Code, Antigravity and Gemini CLI usage.
 
 Gajae Code persists every assistant message to session JSONL at
   ~/.gjc/agent/sessions/--<cwd>--/<ts>_<id>.jsonl
 Each `message` entry carries {provider, model, usage{input,output,cacheRead,cacheWrite,cost}}.
+
+Native Codex event_msg/token_count records under $CODEX_HOME are read locally.
+Their five-minute deltas join GJC's OpenAI subscription series for the dashboard
+only. They never enter the GJC receiver queue or the metered API series.
 
 - anthropic / openai (active OAuth subscription): reported to subscription series
   (Claude Code 구독 / Codex 구독)
@@ -29,7 +33,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import codex_usage
+import native_usage
+
 SCHEMA_VERSION = 2
+CODEX_HOME = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))).expanduser()
 SESS_DIR = Path(os.environ.get("GJC_SESS_DIR", str(Path.home() / ".gjc" / "agent" / "sessions")))
 GJC_DB = Path(os.environ.get("GJC_AGENT_DB", str(Path.home() / ".gjc" / "agent" / "agent.db")))
 ENDPOINTS = [
@@ -56,6 +64,8 @@ SPAN_MINUTES = 24 * 60
 BACKFILL_SECONDS = 30 * 86400  # 30 days for 30d billing + 24h series
 RETENTION_SECONDS = 31 * 86400
 GEMINI_CLI_DIR = Path(os.environ.get("GEMINI_CLI_DIR", str(Path.home() / ".gemini" / "tmp")))
+ANTIGRAVITY_BRAIN = Path.home() / ".gemini" / "antigravity-cli" / "brain"
+CLAUDE_PROJECTS = Path(os.environ.get("CLAUDE_CONFIG_DIR", str(Path.home() / ".claude"))).expanduser() / "projects"
 SUB_PROVIDERS = {"anthropic", "openai", "gemini_sub"}
 ALL_PROVIDERS = {"anthropic", "openai", "gemini", "gemini_sub"}
 CRED_PROVIDERS = {
@@ -223,10 +233,12 @@ def build_series_from_bins(
     points = []
     total = 0
     cost = 0.0
+    native_tokens = 0
     for i in range(n):
         bstart = end - step * (n - 1 - i)
         rec = (bins.get(str(bstart)) or {}).get(provider_id)
         if isinstance(rec, dict):
+            native_tokens += int(rec.get("codex_tokens") or 0) + int(rec.get("native_tokens") or 0)
             tok = (
                 int(rec.get("input") or 0)
                 + int(rec.get("output") or 0)
@@ -243,15 +255,18 @@ def build_series_from_bins(
             "t": datetime.fromtimestamp(bstart, timezone.utc).strftime("%Y-%m-%dT%H:%M:00Z"),
             "tokens": tok,
         })
-    return {
+    series = {
         "available": True,
         "source": source,
         "bin_seconds": step,
         "span_minutes": span_min,
         "points": points,
         "window_tokens": int(total),
-        "window_cost": round(cost, 4),
     }
+    # Native logs contain no price. A GJC-only cost would mislabel the sum.
+    if not native_tokens:
+        series["window_cost"] = round(cost, 4)
+    return series
 
 
 def build_gemini_30d_billing(bins: dict[str, dict[str, Any]], now_ts: float) -> dict[str, Any]:
@@ -310,9 +325,9 @@ def merge_series_points(base_series: dict[str, Any] | None, overlay_series: dict
     out = dict(overlay_series)
     out["points"] = merged_points
     out["window_tokens"] = total
-    base_cost = float((base_series or {}).get("window_cost") or 0.0) if isinstance(base_series, dict) else 0.0
-    over_cost = float(overlay_series.get("window_cost") or 0.0)
-    out["window_cost"] = round(max(base_cost, over_cost), 4)
+    # A previous window's cost cannot be carried forward or split by bin.
+    if total != overlay_series.get("window_tokens"):
+        out.pop("window_cost", None)
     return out
 
 
@@ -356,7 +371,22 @@ def run_git(cmd: list[str], cwd: Path, timeout: int = 30) -> subprocess.Complete
     return subprocess.run(cmd, cwd=str(cwd), env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
 
 
-def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, _retry: bool = False) -> None:
+def subscription_series(bins, provider, now_dt, source, status):
+    series = build_series_from_bins(bins, provider, now_dt, source)
+    end = int(now_dt.timestamp())
+    last = max((
+        int(key) for key, group in bins.items()
+        if end - BACKFILL_SECONDS <= int(key) <= end
+        and any(group.get(provider, {}).get(field, 0) for field in native_usage.FIELDS)
+    ), default=None)
+    series["collection_status"] = status
+    series["last_active_bin"] = (
+        datetime.fromtimestamp(last, timezone.utc).strftime("%Y-%m-%dT%H:%M:00Z") if last is not None else None
+    )
+    return series
+
+
+def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, status: dict, _retry: bool = False) -> None:
     if not (DASHBOARD_DATA_REPO / ".git").exists():
         return
     try:
@@ -380,12 +410,11 @@ def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, _r
         prev_mb = {}
 
     now_iso = now_dt.isoformat().replace("+00:00", "Z")
-    sub_source = "Claude Code / Codex / Gajae Code OpenTelemetry (subscription)"
     gem_source = "Pipeline + Gajae Code Gemini API usage"
 
-    openai_sub = build_series_from_bins(bins, "openai", now_dt, sub_source)
-    anthropic_sub = build_series_from_bins(bins, "anthropic", now_dt, sub_source)
-    gemini_sub = build_series_from_bins(bins, "gemini_sub", now_dt, sub_source)
+    openai_sub = subscription_series(bins, "openai", now_dt, "Codex CLI / app + GJC", status["openai"])
+    anthropic_sub = subscription_series(bins, "anthropic", now_dt, "Claude Code + GJC", status["anthropic"])
+    gemini_sub = subscription_series(bins, "gemini_sub", now_dt, "Antigravity CLI + Gemini CLI + GJC", status["gemini_sub"])
     gemini_api = build_series_from_bins(bins, "gemini", now_dt, gem_source)
     gemini_billing = build_gemini_30d_billing(bins, now_dt.timestamp())
 
@@ -436,13 +465,15 @@ def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, _r
             p["usage_series"] = merge_series_points(cur_api, gemini_api)
             p["billing"] = gemini_billing
 
-    # Check if MacBook token totals changed compared to prev_mb
+    # A collector transition matters even if the last 24 hours are empty.
     def _mb_sig(mb_obj: dict[str, Any]) -> tuple:
         pr = (mb_obj.get("providers") or {}) if isinstance(mb_obj, dict) else {}
         return (
-            ((pr.get("openai") or {}).get("subscription_series") or {}).get("window_tokens"),
-            ((pr.get("anthropic") or {}).get("subscription_series") or {}).get("window_tokens"),
-            ((pr.get("gemini") or {}).get("subscription_series") or {}).get("window_tokens"),
+            tuple(
+                ((pr.get(pid) or {}).get("subscription_series") or {}).get(field)
+                for pid in ("openai", "anthropic", "gemini")
+                for field in ("window_tokens", "collection_status", "last_active_bin")
+            ),
             ((pr.get("gemini") or {}).get("usage_series") or {}).get("window_tokens"),
             (((pr.get("gemini") or {}).get("billing") or {}).get("usage") or {}).get("total_tokens"),
         )
@@ -502,8 +533,11 @@ def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, _r
                 print("gjc_usage_reporter: git commit failed:", c.stdout.strip(), flush=True)
                 return
             p = run_git(["git", "push", "origin", DASHBOARD_BRANCH], DASHBOARD_DATA_REPO, timeout=30)
-            if p.returncode != 0 and not _retry:
-                publish_to_github_data(bins, now_dt, _retry=True)
+            if p.returncode != 0:
+                if not _retry:
+                    publish_to_github_data(bins, now_dt, status, _retry=True)
+                else:
+                    print("gjc_usage_reporter: git push failed after retry", flush=True)
                 return
             print(f"gjc_usage_reporter: published to origin/{DASHBOARD_BRANCH} (openai={openai_sub['window_tokens']}, anthropic={anthropic_sub['window_tokens']}, gemini_sub={gemini_sub['window_tokens']}, gemini_api={gemini_api['window_tokens']})", flush=True)
     except Exception as e:
@@ -668,9 +702,20 @@ def main() -> None:
         except ValueError:
             del bins[bkey]
 
+    codex_logs = st.setdefault("codex_rollouts", {})
+    status = {"openai": codex_usage.collect(
+        CODEX_HOME, codex_logs, cutoff=cutoff, prune_before=prune_before, step=BIN_SECONDS
+    )}
+    dashboard_bins = codex_usage.combined_bins(bins, codex_logs)
+    for provider, root in (("gemini_sub", ANTIGRAVITY_BRAIN), ("anthropic", CLAUDE_PROJECTS)):
+        cache = st.setdefault("native_logs", {}).setdefault(provider, {})
+        usage, status[provider] = native_usage.collect(
+            root, provider, cache, cutoff=cutoff, now=now_ts, step=BIN_SECONDS
+        )
+        native_usage.add_to_dashboard(dashboard_bins, provider, usage)
     st["offsets"] = next_offsets
     save_state(st)
-    write_local_otel_files(bins)
+    write_local_otel_files(dashboard_bins)
 
     # Best-effort POST of recent 24h unsent bins to Mac mini receiver (with circuit breaker)
     recent_cut = int(now_ts - 86400)
@@ -731,7 +776,7 @@ def main() -> None:
         print(f"gjc_usage_reporter: posted {posted}/{attempted} recent bin-records to receiver", flush=True)
 
     # Always ensure GitHub data branch has the latest MacBook usage (including when Mac mini is disconnected)
-    publish_to_github_data(bins, datetime.now(timezone.utc))
+    publish_to_github_data(dashboard_bins, datetime.now(timezone.utc), status)
 
 
 if __name__ == "__main__":

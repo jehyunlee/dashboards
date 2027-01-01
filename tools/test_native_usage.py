@@ -1,4 +1,6 @@
 import json
+import sqlite3
+from contextlib import closing
 import tempfile
 import time
 import unittest
@@ -90,6 +92,51 @@ class NativeTest(unittest.TestCase):
         self.assertEqual(series['collection_status'], 'ok')
         self.assertEqual(self.collect(now=NOW+31*86400)[0], {})
 
+    def test_cowork_project_and_audit_share_ids_with_desktop(self):
+        desktop = self.root / 'cowork'
+        session = desktop / 'account/org/local_1'
+        projects = session / '.claude/projects/work'
+        projects.mkdir(parents=True)
+        cli = self.root / 'cli'
+        cli.mkdir()
+        app = dict(json.loads(claude('app')), entrypoint='claude-desktop')
+        (cli / 'one.jsonl').write_text(json.dumps(app) + '\n' + claude('cli'))
+        (projects / 'work.jsonl').write_text(claude('copy') + claude('app'))
+        another = json.loads(claude('audit-only'))
+        another['_audit_timestamp'] = another.pop('timestamp')
+        (session / 'audit.jsonl').write_text(claude('copy', 1) + json.dumps(another) + '\n')
+        (session / 'unrelated.jsonl').write_text(claude('unrelated'))
+        bins, status = native_usage.collect(cli, 'anthropic', self.cache, cutoff=NOW-86400,
+                                            now=NOW, step=300, desktop=desktop)
+        self.assertEqual(status, 'ok')
+        combined = {}
+        native_usage.add_to_dashboard(combined, 'anthropic', bins)
+        series = reporter.subscription_series(combined, 'anthropic', datetime.fromtimestamp(NOW, timezone.utc),
+                                              'Claude Code', status)
+        self.assertEqual(series['window_tokens'], 4 * 130)
+        self.assertEqual(series['desktop_24h'], 3 * 130)
+        self.assertNotIn('private', json.dumps(self.cache))
+        self.assertNotIn('audit-only', json.dumps(self.cache))
+        self.assertIn('일반 채팅 미집계', series['source'])
+        gemini = reporter.subscription_series({}, 'gemini_sub', datetime.fromtimestamp(NOW, timezone.utc),
+                                              'Gemini CLI', status)
+        self.assertNotIn('desktop_24h', gemini)
+        self.assertIn('앱 토큰 미제공', gemini['source'])
+
+    def test_gemini_activity_has_no_token_estimate_or_message_access(self):
+        path = self.root / 'local' / 'ChatInfo2.store'
+        path.parent.mkdir()
+        with closing(sqlite3.connect(path)) as db:
+            db.execute('CREATE TABLE ZCHATMESSAGESTOREDMODEL(ZCREATEDTIME REAL, ZISUSERTURN INTEGER)')
+            apple = NOW - 978307200
+            db.executemany('INSERT INTO ZCHATMESSAGESTOREDMODEL VALUES (?,?)',
+                           [(apple,0), (apple-86401,1), (apple+20,1)])
+            db.commit()
+            self.assertFalse(native_usage.gemini_app_active(self.root, NOW))
+            db.execute('INSERT INTO ZCHATMESSAGESTOREDMODEL VALUES (?,1)', (apple-5,))
+            db.commit()
+            self.assertTrue(native_usage.gemini_app_active(self.root, NOW))
+
     def test_combined_dashboard_no_relay_or_api_contamination(self):
         (self.logs / 'transcript.jsonl').write_text(agy())
         (self.root / 'chat.jsonl').write_text(claude('one'))
@@ -105,7 +152,9 @@ class NativeTest(unittest.TestCase):
         with (patch.multiple(reporter, STATE=state, OTEL_USAGE=self.root / 'local.json',
                              OTEL_USAGE_API=self.root / 'api.json', GEMINI_CLI_DIR=self.root / 'no-gemini',
                              SESS_DIR=self.root / 'no-gjc', ANTIGRAVITY_BRAIN=self.root,
-                             CLAUDE_PROJECTS=self.root, CODEX_HOME=self.root, DASHBOARD_DATA_REPO=repo),
+                             CLAUDE_PROJECTS=self.root, CODEX_HOME=self.root, DASHBOARD_DATA_REPO=repo,
+                             KG_LEDGER=self.root / 'no-kg', CLAUDE_COWORK=self.root / 'no-cowork',
+                             GEMINI_APP=self.root / 'no-app'),
               patch.object(reporter, 'active_subscription_providers', return_value=reporter.SUB_PROVIDERS),
               patch.object(reporter, 'post_with_circuit_breaker', side_effect=AssertionError('network')),
               patch.object(reporter, 'run_git') as git):

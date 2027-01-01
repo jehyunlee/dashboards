@@ -1,4 +1,5 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -56,6 +57,30 @@ class CodexUsageTest(unittest.TestCase):
         codex_usage.collect(self.home, self.state, cutoff=START + 86400, prune_before=START + 1, step=300)
         self.assertEqual(codex_usage.combined_bins({}, self.state), {})
 
+    def test_compressed_desktop_rollout_replaces_cursor_not_tokens(self):
+        raw = ('{"type":"session_meta","payload":{"originator":"orca_desktop","source":"vscode"}}\n'
+               + event(1, 120, 15, 90) + event(2, 120, 15, 90))
+        self.file.write_text(raw)
+        self.assertEqual(self.collect()[0]['desktop_tokens'], 120)
+        self.state[self.file.name].pop('desktop')  # existing rollout cursor
+        self.assertEqual(self.collect()[0]['desktop_tokens'], 120)
+        compressed = self.file.with_suffix('.jsonl.zst')
+        compressed.write_bytes(subprocess.check_output([codex_usage.ZSTD, '-cq'], input=raw.encode()))
+        self.assertEqual(self.collect()[0]['codex_tokens'], 120)
+        self.file.unlink()
+        self.state.clear()
+        result = self.collect()[0]
+        self.assertEqual((result['desktop_tokens'], result['codex_tokens']), (120, 120))
+        with patch.object(codex_usage.subprocess, 'Popen', side_effect=AssertionError('unchanged archive')):
+            self.assertEqual(self.collect()[0], result)
+        series = reporter.subscription_series(codex_usage.combined_bins({}, self.state), 'openai',
+            datetime.fromtimestamp(START+86400, timezone.utc), 'test', 'ok')
+        self.assertEqual((series['desktop_24h'], series['desktop_30d']), (0, 120))
+        compressed.write_bytes(b'broken')
+        self.assertEqual(codex_usage.collect(self.home, self.state, cutoff=START-86400,
+                                             prune_before=START-172800, step=300), 'partial')
+        self.assertEqual(self.state[self.file.name]['bins'][str(START)]['output'], 15)
+
     def test_child_does_not_replay_inherited_usage_and_move_is_idempotent(self):
         self.file.write_text(event(10, 700, 100, 0))
         child = self.file.with_name('rollout-child.jsonl')
@@ -107,7 +132,8 @@ class CodexUsageTest(unittest.TestCase):
         with (patch.multiple(reporter, STATE=state, OTEL_USAGE=local, OTEL_USAGE_API=self.home / 'api.json',
                              GEMINI_CLI_DIR=self.home / 'no-gemini', SESS_DIR=self.home / 'no-gjc',
                              ANTIGRAVITY_BRAIN=self.home / 'no-agy', CLAUDE_PROJECTS=self.home / 'no-claude',
-                             CODEX_HOME=self.home, DASHBOARD_DATA_REPO=repo),
+                             CODEX_HOME=self.home, DASHBOARD_DATA_REPO=repo, KG_LEDGER=self.home / 'no-kg',
+                             CLAUDE_COWORK=self.home / 'no-cowork', GEMINI_APP=self.home / 'no-app'),
               patch.object(reporter, 'active_subscription_providers', return_value=set()),
               patch.object(reporter, 'post_with_circuit_breaker', side_effect=AssertionError('network')),
               patch.object(reporter, 'run_git') as git,

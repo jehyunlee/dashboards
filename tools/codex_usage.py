@@ -3,8 +3,13 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 from datetime import datetime
 from pathlib import Path
+
+
+ZSTD = shutil.which('zstd', path='/opt/homebrew/bin:/usr/local/bin:/usr/bin')
 
 
 def _timestamp(value):
@@ -41,6 +46,7 @@ def _record(log, event, cutoff, step):
         # Forks can contain another copy of their parent's metadata. Their
         # own rollout filename, not the parent's session_id, is the cursor key.
         log.setdefault('openai', payload.get('model_provider', 'openai') in ('openai', 'openai-codex'))
+        log.setdefault('desktop', payload.get('originator') in ('orca_desktop', 'codex_desktop'))
         return
     if event.get('type') != 'event_msg' or payload.get('type') != 'token_count':
         return
@@ -75,30 +81,59 @@ def _record(log, event, cutoff, step):
     bucket['cacheRead'] += cached
 
 
+def _consume(stream, log, cutoff, step):
+    for line in stream:
+        if not line.endswith(b'\n'):
+            break  # Retry an incomplete final record on the next run.
+        if b'"token_count"' in line or b'"session_meta"' in line:
+            try:
+                event = json.loads(line)
+                if isinstance(event, dict):
+                    _record(log, event, cutoff, step)
+            except (ValueError, OverflowError, OSError, RecursionError):
+                log['invalid'] = log.get('invalid', 0) + 1
+        log['offset'] += len(line)
+
+
 def _scan(path, previous, cutoff, step):
     with path.open('rb') as stream:
         stat = os.fstat(stream.fileno())
         if stat.st_mtime < cutoff:
             return previous
+        if path.suffix == '.zst':
+            if (previous and previous.get('compressed_size') == stat.st_size
+                    and previous['inode'] == stat.st_ino and previous['mtime'] == stat.st_mtime_ns):
+                return previous
+            if not ZSTD:
+                raise FileNotFoundError('zstd')
+            # Never write an uncompressed transcript or commit a partial decode.
+            log = {'inode': stat.st_ino, 'mtime': stat.st_mtime_ns, 'compressed_size': stat.st_size,
+                   'offset': 0, 'bins': {}}
+            with subprocess.Popen([ZSTD, '-dcq'], stdin=stream, stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL) as process:
+                _consume(process.stdout, log, cutoff, step)
+                if process.wait() or not log['offset']:
+                    raise OSError('incomplete zstd rollout')
+            return log
         log = previous
-        if (not log or log['inode'] != stat.st_ino or stat.st_size < log['offset']
+        if (not log or 'compressed_size' in log or log['inode'] != stat.st_ino or stat.st_size < log['offset']
                 or (stat.st_size == log['offset'] and stat.st_mtime_ns != log['mtime'])):
             # Rebuild only this log on replacement/truncation. Its old totals
             # are not embedded in the reporter's persistent GJC buckets.
             log = {'inode': stat.st_ino, 'offset': 0, 'bins': {}}
         log['mtime'] = stat.st_mtime_ns
+        if log['offset'] and 'desktop' not in log:
+            # Existing cursors predate desktop classification. Read metadata
+            # only, leaving the already counted deltas untouched.
+            try:
+                first = json.loads(stream.readline())
+                if isinstance(first, dict) and first.get('type') == 'session_meta':
+                    _record(log, first, cutoff, step)
+            except (ValueError, RecursionError):
+                pass
+            log.setdefault('desktop', False)
         stream.seek(log['offset'])
-        for line in stream:
-            if not line.endswith(b'\n'):
-                break  # Retry an incomplete final record on the next run.
-            if b'"token_count"' in line or b'"session_meta"' in line:
-                try:
-                    event = json.loads(line)
-                    if isinstance(event, dict):
-                        _record(log, event, cutoff, step)
-                except (ValueError, OverflowError, OSError, RecursionError):
-                    log['invalid'] = log.get('invalid', 0) + 1
-            log['offset'] += len(line)
+        _consume(stream, log, cutoff, step)
         return log
 
 
@@ -106,20 +141,23 @@ def collect(home: Path, logs: dict, *, cutoff: float, prune_before: int, step: i
     """Update per-rollout cursors in the reporter state, keeping only numeric usage."""
     seen = set()
     partial = False
-    for directory in ('sessions', 'archived_sessions'):
-        for path in (home / directory).rglob('*.jsonl'):
-            # A Codex rollout basename includes its unique ID and survives archival.
-            if path.name in seen or path.is_symlink():
+    for pattern in ('*.jsonl', '*.jsonl.zst'):
+        paths = (p for folder in ('sessions', 'archived_sessions') for p in (home / folder).rglob(pattern))
+        for path in paths:
+            # Both names can coexist while Codex compresses the same session.
+            name = path.name.removesuffix('.zst')
+            if name in seen or path.is_symlink() or not path.is_file():
                 continue
             try:
-                log = _scan(path, logs.get(path.name), cutoff, step)
+                log = _scan(path, logs.get(name), cutoff, step)
             except OSError as exc:
+                if not partial:
+                    print(f'codex usage: cannot read rollout ({type(exc).__name__})', flush=True)
                 partial = True
-                print(f'codex usage: cannot read rollout ({type(exc).__name__})', flush=True)
                 continue
             if log:
-                logs[path.name] = log
-                seen.add(path.name)
+                logs[name] = log
+                seen.add(name)
     for name, log in list(logs.items()):
         for key in list(log['bins']):
             if int(key) < prune_before:
@@ -143,4 +181,6 @@ def combined_bins(gjc_bins: dict, logs: dict) -> dict:
             for field, value in values.items():
                 record[field] = record.get(field, 0) + value
                 record['codex_tokens'] += value
+            if log.get('desktop'):
+                record['desktop_tokens'] = record.get('desktop_tokens', 0) + sum(values.values())
     return combined

@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 import codex_usage
+import kg_usage
 import native_usage
 
 SCHEMA_VERSION = 2
@@ -66,6 +67,9 @@ RETENTION_SECONDS = 31 * 86400
 GEMINI_CLI_DIR = Path(os.environ.get("GEMINI_CLI_DIR", str(Path.home() / ".gemini" / "tmp")))
 ANTIGRAVITY_BRAIN = Path.home() / ".gemini" / "antigravity-cli" / "brain"
 CLAUDE_PROJECTS = Path(os.environ.get("CLAUDE_CONFIG_DIR", str(Path.home() / ".claude"))).expanduser() / "projects"
+KG_LEDGER = Path.home() / "Library/Logs/paper-curation/kg-usage.sqlite3"
+CLAUDE_COWORK = Path.home() / "Library/Application Support/Claude/local-agent-mode-sessions"
+GEMINI_APP = Path.home() / "Library/Caches/com.google.GeminiMacOS/Gemini"
 SUB_PROVIDERS = {"anthropic", "openai", "gemini_sub"}
 ALL_PROVIDERS = {"anthropic", "openai", "gemini", "gemini_sub"}
 CRED_PROVIDERS = {
@@ -196,8 +200,10 @@ def write_local_otel_files(bins: dict[str, dict[str, Any]]) -> None:
             if prov in SUB_PROVIDERS:
                 out_prov = "gemini" if prov == "gemini_sub" else prov
                 sub_bins.setdefault(bkey, {})[out_prov] = entry
-            elif prov == "gemini":
-                api_bins.setdefault(bkey, {})["gemini"] = entry
+            elif prov in ("gemini", "anthropic_api"):
+                if rec.get("kg_tokens"):
+                    entry.pop("cost")
+                api_bins.setdefault(bkey, {})["anthropic" if prov == "anthropic_api" else "gemini"] = entry
 
     for path, payload_bins in ((OTEL_USAGE, sub_bins), (OTEL_USAGE_API, api_bins)):
         try:
@@ -239,6 +245,7 @@ def build_series_from_bins(
         rec = (bins.get(str(bstart)) or {}).get(provider_id)
         if isinstance(rec, dict):
             native_tokens += int(rec.get("codex_tokens") or 0) + int(rec.get("native_tokens") or 0)
+            native_tokens += int(rec.get("kg_tokens") or 0)
             tok = (
                 int(rec.get("input") or 0)
                 + int(rec.get("output") or 0)
@@ -273,6 +280,7 @@ def build_gemini_30d_billing(bins: dict[str, dict[str, Any]], now_ts: float) -> 
     cutoff = now_ts - 30 * 86400
     inp = out = cr = cw = 0
     cost = 0.0
+    has_kg = False
     for bkey, pmap in bins.items():
         try:
             bts = int(bkey)
@@ -283,6 +291,7 @@ def build_gemini_30d_billing(bins: dict[str, dict[str, Any]], now_ts: float) -> 
         rec = pmap.get("gemini")
         if not isinstance(rec, dict):
             continue
+        has_kg |= bool(rec.get("kg_tokens"))
         inp += int(rec.get("input") or 0)
         out += int(rec.get("output") or 0)
         cr += int(rec.get("cacheRead") or 0)
@@ -291,14 +300,14 @@ def build_gemini_30d_billing(bins: dict[str, dict[str, Any]], now_ts: float) -> 
     total = inp + out + cr + cw
     return {
         "available": True,
-        "source": "Gajae Code Gemini API telemetry (last 30d)",
+        "source": "GJC + KG Gemini API telemetry (last 30d)",
         "window": "last_30d",
-        "month_to_date_cost": round(cost, 4),
+        **({} if has_kg else {"month_to_date_cost": round(cost, 4)}),
         "currency": "usd",
-        "cost_available": True,
+        "cost_available": not has_kg,
         "usage": {
             "available": True,
-            "source": "Gajae Code Gemini session telemetry",
+            "source": "GJC + KG Gemini API telemetry",
             "total_tokens": total,
             "input_tokens": inp,
             "output_tokens": out,
@@ -383,6 +392,20 @@ def subscription_series(bins, provider, now_dt, source, status):
     series["last_active_bin"] = (
         datetime.fromtimestamp(last, timezone.utc).strftime("%Y-%m-%dT%H:%M:00Z") if last is not None else None
     )
+    # These are subsets of the subscription series, not additional usage.
+    # The Gemini Mac client exposes no measured token counts.
+    if provider in ("openai", "anthropic"):
+        first = end // BIN_SECONDS * BIN_SECONDS - 287 * BIN_SECONDS
+        desktop = {int(k): group[provider]["desktop_tokens"] for k, group in bins.items()
+                   if end - BACKFILL_SECONDS <= int(k) <= end and group.get(provider, {}).get("desktop_tokens")}
+        series["desktop_24h"] = sum(n for k, n in desktop.items() if k >= first)
+        series["desktop_30d"] = sum(desktop.values())
+        app = "Codex 앱" if provider == "openai" else "앱 Code·Cowork"
+        series["source"] += f" · {app} 24h {series['desktop_24h']:,} / 30일 {series['desktop_30d']:,}"
+    if provider == "anthropic":
+        series["source"] += " · 일반 채팅 미집계"
+    elif provider == "gemini_sub":
+        series["source"] += " · Gemini 앱 토큰 미제공"
     return series
 
 
@@ -410,11 +433,19 @@ def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, st
         prev_mb = {}
 
     now_iso = now_dt.isoformat().replace("+00:00", "Z")
-    gem_source = "Pipeline + Gajae Code Gemini API usage"
+    gem_source = "Pipeline + GJC + KG Gemini API usage"
 
-    openai_sub = subscription_series(bins, "openai", now_dt, "Codex CLI / app + GJC", status["openai"])
+    openai_sub = subscription_series(bins, "openai", now_dt, "Codex CLI + GJC", status["openai"])
     anthropic_sub = subscription_series(bins, "anthropic", now_dt, "Claude Code + GJC", status["anthropic"])
     gemini_sub = subscription_series(bins, "gemini_sub", now_dt, "Antigravity CLI + Gemini CLI + GJC", status["gemini_sub"])
+    if status.get("gemini_app_active"):
+        gemini_sub["source"] += " (24h 사용 기록 확인)"
+        gemini_sub["collection_status"] = "partial"
+    for key, series in (("anthropic", anthropic_sub), ("openai", openai_sub), ("gemini_sub", gemini_sub)):
+        note = status.get("kg", {}).get(key)
+        if note:
+            series["source"] += " · " + note
+    anthropic_api = build_series_from_bins(bins, "anthropic_api", now_dt, "Anthropic API (KG)")
     gemini_api = build_series_from_bins(bins, "gemini", now_dt, gem_source)
     gemini_billing = build_gemini_30d_billing(bins, now_dt.timestamp())
 
@@ -443,6 +474,12 @@ def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, st
                 need_tokens_patch = True
             prev_cached_api = (prev_mb_provs.get(pid) or {}).get("usage_series")
             expanded_api = expand_series_to_24h(cur_api, prev_cached_api, now_dt)
+            # Organization reporting may already include the same calls. Treat
+            # local KG as a per-bin lower bound, never as extra admin charges.
+            if pid == "anthropic" and anthropic_api["window_tokens"]:
+                if expanded_api and expanded_api.get("available"):
+                    anthropic_api["source"] = "Anthropic API (organization / KG)"
+                expanded_api = merge_series_points(expanded_api, anthropic_api)
             if expanded_api:
                 p["usage_series"] = expanded_api
                 cached_api_series[pid] = expanded_api
@@ -472,8 +509,9 @@ def publish_to_github_data(bins: dict[str, dict[str, Any]], now_dt: datetime, st
             tuple(
                 ((pr.get(pid) or {}).get("subscription_series") or {}).get(field)
                 for pid in ("openai", "anthropic", "gemini")
-                for field in ("window_tokens", "collection_status", "last_active_bin")
+                for field in ("window_tokens", "collection_status", "last_active_bin", "source")
             ),
+            ((pr.get("anthropic") or {}).get("usage_series") or {}).get("window_tokens"),
             ((pr.get("gemini") or {}).get("usage_series") or {}).get("window_tokens"),
             (((pr.get("gemini") or {}).get("billing") or {}).get("usage") or {}).get("total_tokens"),
         )
@@ -710,9 +748,14 @@ def main() -> None:
     for provider, root in (("gemini_sub", ANTIGRAVITY_BRAIN), ("anthropic", CLAUDE_PROJECTS)):
         cache = st.setdefault("native_logs", {}).setdefault(provider, {})
         usage, status[provider] = native_usage.collect(
-            root, provider, cache, cutoff=cutoff, now=now_ts, step=BIN_SECONDS
+            root, provider, cache, cutoff=cutoff, now=now_ts, step=BIN_SECONDS,
+            desktop=CLAUDE_COWORK if provider == "anthropic" else None
         )
         native_usage.add_to_dashboard(dashboard_bins, provider, usage)
+    status["gemini_app_active"] = native_usage.gemini_app_active(GEMINI_APP, now_ts)
+    st["kg_connected"] = kg_usage.add_to_dashboard(
+        KG_LEDGER, dashboard_bins, status, now=now_ts, cutoff=cutoff, required=st.get("kg_connected", False)
+    )
     st["offsets"] = next_offsets
     save_state(st)
     write_local_otel_files(dashboard_bins)

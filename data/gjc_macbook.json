@@ -1,6 +1,6 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2027-01-01T13:24:46.914026Z",
+  "updated_at": "2027-01-01T13:26:55.178754Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
@@ -11,10 +11,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-31T13:25:00Z",
-            "tokens": 3724514
-          },
           {
             "t": "2026-12-31T13:30:00Z",
             "tokens": 15012502
@@ -1162,9 +1158,13 @@
           {
             "t": "2027-01-01T13:20:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-01T13:25:00Z",
+            "tokens": 0
           }
         ],
-        "window_tokens": 1473102527,
+        "window_tokens": 1469378013,
         "collection_status": "partial",
         "last_active_bin": "2027-01-01T10:45:00Z",
         "desktop_24h": 0,
@@ -1175,10 +1175,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-31T13:25:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-31T13:30:00Z",
             "tokens": 0
@@ -2326,6 +2322,10 @@
           {
             "t": "2027-01-01T13:20:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-01T13:25:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -2334,14 +2334,10 @@
     "anthropic": {
       "subscription_series": {
         "available": true,
-        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 84,824 포함 (01/01 16:43부터)",
+        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 97,097 포함 (01/01 16:43부터)",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-31T13:25:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-31T13:30:00Z",
             "tokens": 0
@@ -3488,12 +3484,16 @@
           },
           {
             "t": "2027-01-01T13:20:00Z",
-            "tokens": 1953526
+            "tokens": 2295639
+          },
+          {
+            "t": "2027-01-01T13:25:00Z",
+            "tokens": 2530711
           }
         ],
-        "window_tokens": 447324697,
+        "window_tokens": 450197521,
         "collection_status": "partial",
-        "last_active_bin": "2027-01-01T13:20:00Z",
+        "last_active_bin": "2027-01-01T13:25:00Z",
         "desktop_24h": 0,
         "desktop_30d": 0
       },
@@ -3502,10 +3502,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-31T13:25:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-31T13:30:00Z",
             "tokens": 0
@@ -4653,6 +4649,10 @@
           {
             "t": "2027-01-01T13:20:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-01T13:25:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -4682,10 +4682,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-31T13:25:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-31T13:30:00Z",
             "tokens": 0
@@ -5833,6 +5829,10 @@
           {
             "t": "2027-01-01T13:20:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-01T13:25:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 15762981,
@@ -5845,10 +5845,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2026-12-31T13:25:00Z",
-            "tokens": 0
-          },
           {
             "t": "2026-12-31T13:30:00Z",
             "tokens": 0
@@ -6995,6 +6991,10 @@
           },
           {
             "t": "2027-01-01T13:20:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2027-01-01T13:25:00Z",
             "tokens": 0
           }
         ],

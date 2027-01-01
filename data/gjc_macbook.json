@@ -1,6 +1,6 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2027-01-01T13:37:23.484614Z",
+  "updated_at": "2027-01-01T13:39:29.765197Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
@@ -2334,7 +2334,7 @@
     "anthropic": {
       "subscription_series": {
         "available": true,
-        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 153,540 포함 (01/01 16:43부터)",
+        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 198,008 포함 (01/01 16:43부터)",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
@@ -3488,10 +3488,10 @@
           },
           {
             "t": "2027-01-01T13:35:00Z",
-            "tokens": 3077718
+            "tokens": 3802972
           }
         ],
-        "window_tokens": 454709968,
+        "window_tokens": 455435222,
         "collection_status": "partial",
         "last_active_bin": "2027-01-01T13:35:00Z",
         "desktop_24h": 0,

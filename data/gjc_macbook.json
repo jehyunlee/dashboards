@@ -1,13 +1,13 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2027-01-01T06:16:28.912962Z",
+  "updated_at": "2027-01-01T06:18:36.864997Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
     "openai": {
       "subscription_series": {
         "available": true,
-        "source": "Codex CLI / app + Gajae Code (subscription)",
+        "source": "Codex CLI / app + GJC",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
@@ -1161,10 +1161,12 @@
           },
           {
             "t": "2027-01-01T06:15:00Z",
-            "tokens": 3782661
+            "tokens": 13588018
           }
         ],
-        "window_tokens": 1365881484
+        "window_tokens": 1375686841,
+        "collection_status": "ok",
+        "last_active_bin": "2027-01-01T06:15:00Z"
       },
       "usage_series": {
         "available": true,
@@ -2330,7 +2332,7 @@
     "anthropic": {
       "subscription_series": {
         "available": true,
-        "source": "Claude Code / Codex / Gajae Code OpenTelemetry (subscription)",
+        "source": "Claude Code + GJC",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
@@ -3488,7 +3490,9 @@
           }
         ],
         "window_tokens": 0,
-        "window_cost": 0.0
+        "window_cost": 0.0,
+        "collection_status": "ok",
+        "last_active_bin": "2026-12-31T01:50:00Z"
       },
       "usage_series": {
         "available": true,
@@ -4671,7 +4675,7 @@
       },
       "subscription_series": {
         "available": true,
-        "source": "Claude Code / Codex / Gajae Code OpenTelemetry (subscription)",
+        "source": "Antigravity CLI + Gemini CLI + GJC",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
@@ -5741,47 +5745,47 @@
           },
           {
             "t": "2027-01-01T04:30:00Z",
-            "tokens": 0
+            "tokens": 196964
           },
           {
             "t": "2027-01-01T04:35:00Z",
-            "tokens": 0
+            "tokens": 361248
           },
           {
             "t": "2027-01-01T04:40:00Z",
-            "tokens": 0
+            "tokens": 419792
           },
           {
             "t": "2027-01-01T04:45:00Z",
-            "tokens": 0
+            "tokens": 343302
           },
           {
             "t": "2027-01-01T04:50:00Z",
-            "tokens": 0
+            "tokens": 225440
           },
           {
             "t": "2027-01-01T04:55:00Z",
-            "tokens": 0
+            "tokens": 317353
           },
           {
             "t": "2027-01-01T05:00:00Z",
-            "tokens": 0
+            "tokens": 509952
           },
           {
             "t": "2027-01-01T05:05:00Z",
-            "tokens": 0
+            "tokens": 573193
           },
           {
             "t": "2027-01-01T05:10:00Z",
-            "tokens": 0
+            "tokens": 1161810
           },
           {
             "t": "2027-01-01T05:15:00Z",
-            "tokens": 0
+            "tokens": 2324121
           },
           {
             "t": "2027-01-01T05:20:00Z",
-            "tokens": 0
+            "tokens": 1225817
           },
           {
             "t": "2027-01-01T05:25:00Z",
@@ -5828,8 +5832,9 @@
             "tokens": 0
           }
         ],
-        "window_tokens": 0,
-        "window_cost": 0.0
+        "window_tokens": 7658992,
+        "collection_status": "ok",
+        "last_active_bin": "2027-01-01T05:20:00Z"
       },
       "usage_series": {
         "available": true,

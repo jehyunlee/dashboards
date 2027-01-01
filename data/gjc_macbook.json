@@ -1,13 +1,13 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2027-01-01T07:50:47.679841Z",
+  "updated_at": "2027-01-01T07:52:00.771870Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
     "openai": {
       "subscription_series": {
         "available": true,
-        "source": "Codex CLI / app + GJC",
+        "source": "Codex CLI + GJC · Codex 앱 24h 0 / 30일 378,539,445 · KG 7,022 포함 (01/01 16:43부터)",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
@@ -1157,16 +1157,18 @@
           },
           {
             "t": "2027-01-01T07:45:00Z",
-            "tokens": 21123913
+            "tokens": 21130935
           },
           {
             "t": "2027-01-01T07:50:00Z",
-            "tokens": 3322476
+            "tokens": 8657945
           }
         ],
-        "window_tokens": 1585621785,
-        "collection_status": "ok",
-        "last_active_bin": "2027-01-01T07:50:00Z"
+        "window_tokens": 1590964276,
+        "collection_status": "partial",
+        "last_active_bin": "2027-01-01T07:50:00Z",
+        "desktop_24h": 0,
+        "desktop_30d": 378539445
       },
       "usage_series": {
         "available": true,
@@ -2332,7 +2334,7 @@
     "anthropic": {
       "subscription_series": {
         "available": true,
-        "source": "Claude Code + GJC",
+        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 2,579 포함 (01/01 16:43부터)",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
@@ -3482,17 +3484,18 @@
           },
           {
             "t": "2027-01-01T07:45:00Z",
-            "tokens": 6583123
+            "tokens": 6585702
           },
           {
             "t": "2027-01-01T07:50:00Z",
-            "tokens": 94202
+            "tokens": 517275
           }
         ],
-        "window_tokens": 11520329,
-        "window_cost": 8.6774,
-        "collection_status": "ok",
-        "last_active_bin": "2027-01-01T07:50:00Z"
+        "window_tokens": 11945981,
+        "collection_status": "partial",
+        "last_active_bin": "2027-01-01T07:50:00Z",
+        "desktop_24h": 0,
+        "desktop_30d": 0
       },
       "usage_series": {
         "available": true,
@@ -4658,14 +4661,14 @@
     "gemini": {
       "billing": {
         "available": true,
-        "source": "Gajae Code Gemini API telemetry (last 30d)",
+        "source": "GJC + KG Gemini API telemetry (last 30d)",
         "window": "last_30d",
         "month_to_date_cost": 0.0,
         "currency": "usd",
         "cost_available": true,
         "usage": {
           "available": true,
-          "source": "Gajae Code Gemini session telemetry",
+          "source": "GJC + KG Gemini API telemetry",
           "total_tokens": 0,
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4675,7 +4678,7 @@
       },
       "subscription_series": {
         "available": true,
-        "source": "Antigravity CLI + Gemini CLI + GJC",
+        "source": "Antigravity CLI + Gemini CLI + GJC · Gemini 앱 토큰 미제공 (24h 사용 기록 확인)",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
@@ -5833,12 +5836,12 @@
           }
         ],
         "window_tokens": 15636067,
-        "collection_status": "ok",
+        "collection_status": "partial",
         "last_active_bin": "2027-01-01T07:30:00Z"
       },
       "usage_series": {
         "available": true,
-        "source": "Pipeline + Gajae Code Gemini API usage",
+        "source": "Pipeline + GJC + KG Gemini API usage",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [

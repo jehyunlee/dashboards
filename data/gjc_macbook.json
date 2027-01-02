@@ -1,20 +1,16 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2027-01-02T07:35:08.928029Z",
+  "updated_at": "2027-01-02T07:41:18.204784Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
     "openai": {
       "subscription_series": {
         "available": true,
-        "source": "Codex CLI + GJC · Codex 앱 24h 0 / 30일 378,539,445 · KG 7,022 포함 (01/01 16:43부터)",
+        "source": "Codex CLI + GJC · Codex 앱 24h 0 / 30일 378,539,445 · KG 7,022 포함",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:40:00Z",
-            "tokens": 21670322
-          },
           {
             "t": "2027-01-01T07:45:00Z",
             "tokens": 21130935
@@ -1162,10 +1158,14 @@
           {
             "t": "2027-01-02T07:35:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:40:00Z",
+            "tokens": 0
           }
         ],
-        "window_tokens": 306674596,
-        "collection_status": "partial",
+        "window_tokens": 285004274,
+        "collection_status": "ok",
         "last_active_bin": "2027-01-01T18:45:00Z",
         "desktop_24h": 0,
         "desktop_30d": 378539445
@@ -1175,10 +1175,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:40:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:45:00Z",
             "tokens": 0
@@ -2326,6 +2322,10 @@
           {
             "t": "2027-01-02T07:35:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:40:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -2334,14 +2334,10 @@
     "anthropic": {
       "subscription_series": {
         "available": true,
-        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 860,020 포함 (01/01 16:43부터)",
+        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 860,020 포함",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:40:00Z",
-            "tokens": 23809119
-          },
           {
             "t": "2027-01-01T07:45:00Z",
             "tokens": 34122428
@@ -3489,10 +3485,14 @@
           {
             "t": "2027-01-02T07:35:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:40:00Z",
+            "tokens": 0
           }
         ],
-        "window_tokens": 588964039,
-        "collection_status": "partial",
+        "window_tokens": 565154920,
+        "collection_status": "ok",
         "last_active_bin": "2027-01-01T15:40:00Z",
         "desktop_24h": 0,
         "desktop_30d": 0
@@ -3502,10 +3502,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:40:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:45:00Z",
             "tokens": 0
@@ -4653,6 +4649,10 @@
           {
             "t": "2027-01-02T07:35:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:40:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -4682,10 +4682,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:40:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:45:00Z",
             "tokens": 0
@@ -5833,6 +5829,10 @@
           {
             "t": "2027-01-02T07:35:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:40:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 126914,
@@ -5845,10 +5845,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:40:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:45:00Z",
             "tokens": 0
@@ -6995,6 +6991,10 @@
           },
           {
             "t": "2027-01-02T07:35:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:40:00Z",
             "tokens": 0
           }
         ],

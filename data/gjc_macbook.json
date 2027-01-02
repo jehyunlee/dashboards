@@ -1,6 +1,6 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2027-01-02T11:27:01.370433Z",
+  "updated_at": "2027-01-02T11:31:08.573624Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
@@ -11,10 +11,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T11:30:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T11:35:00Z",
             "tokens": 0
@@ -1162,6 +1158,10 @@
           {
             "t": "2027-01-02T11:25:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T11:30:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 131322671,
@@ -1176,10 +1176,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T11:30:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T11:35:00Z",
             "tokens": 0
@@ -2327,6 +2323,10 @@
           {
             "t": "2027-01-02T11:25:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T11:30:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -2335,14 +2335,10 @@
     "anthropic": {
       "subscription_series": {
         "available": true,
-        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 857,441 포함",
+        "source": "Claude Code + GJC · 앱 Code·Cowork 24h 0 / 30일 0 · 일반 채팅 미집계 · KG 775,196 포함",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T11:30:00Z",
-            "tokens": 82245
-          },
           {
             "t": "2027-01-01T11:35:00Z",
             "tokens": 0
@@ -3490,9 +3486,13 @@
           {
             "t": "2027-01-02T11:25:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T11:30:00Z",
+            "tokens": 0
           }
         ],
-        "window_tokens": 54765476,
+        "window_tokens": 54683231,
         "collection_status": "ok",
         "last_active_bin": "2027-01-01T15:40:00Z",
         "desktop_24h": 0,
@@ -3503,10 +3503,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T11:30:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T11:35:00Z",
             "tokens": 0
@@ -4653,6 +4649,10 @@
           },
           {
             "t": "2027-01-02T11:25:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2027-01-02T11:30:00Z",
             "tokens": 0
           }
         ],
@@ -4684,10 +4684,6 @@
         "span_minutes": 1440,
         "points": [
           {
-            "t": "2027-01-01T11:30:00Z",
-            "tokens": 0
-          },
-          {
             "t": "2027-01-01T11:35:00Z",
             "tokens": 0
           },
@@ -5833,6 +5829,10 @@
           },
           {
             "t": "2027-01-02T11:25:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2027-01-02T11:30:00Z",
             "tokens": 0
           }
         ],
@@ -5848,10 +5848,6 @@
         "span_minutes": 1440,
         "points": [
           {
-            "t": "2027-01-01T11:30:00Z",
-            "tokens": 0
-          },
-          {
             "t": "2027-01-01T11:35:00Z",
             "tokens": 0
           },
@@ -6997,6 +6993,10 @@
           },
           {
             "t": "2027-01-02T11:25:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2027-01-02T11:30:00Z",
             "tokens": 0
           }
         ],

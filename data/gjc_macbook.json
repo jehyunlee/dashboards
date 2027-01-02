@@ -1,6 +1,6 @@
 {
   "host": "Jehyunui-MacBookPro.local",
-  "updated_at": "2027-01-02T07:10:31.409563Z",
+  "updated_at": "2027-01-02T07:16:40.750122Z",
   "bin_seconds": 300,
   "span_minutes": 1440,
   "providers": {
@@ -11,10 +11,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:15:00Z",
-            "tokens": 4458270
-          },
           {
             "t": "2027-01-01T07:20:00Z",
             "tokens": 0
@@ -1162,9 +1158,13 @@
           {
             "t": "2027-01-02T07:10:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:15:00Z",
+            "tokens": 0
           }
         ],
-        "window_tokens": 339351792,
+        "window_tokens": 334893522,
         "collection_status": "partial",
         "last_active_bin": "2027-01-01T18:45:00Z",
         "desktop_24h": 0,
@@ -1175,10 +1175,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:15:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:20:00Z",
             "tokens": 0
@@ -2326,6 +2322,10 @@
           {
             "t": "2027-01-02T07:10:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:15:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -2338,10 +2338,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:15:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:20:00Z",
             "tokens": 0
@@ -3489,6 +3485,10 @@
           {
             "t": "2027-01-02T07:10:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:15:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 588964039,
@@ -3502,10 +3502,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:15:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:20:00Z",
             "tokens": 0
@@ -4653,6 +4649,10 @@
           {
             "t": "2027-01-02T07:10:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:15:00Z",
+            "tokens": 0
           }
         ],
         "window_tokens": 0
@@ -4678,14 +4678,10 @@
       },
       "subscription_series": {
         "available": true,
-        "source": "Antigravity CLI + Gemini CLI + GJC · Gemini 앱 토큰 미제공 (24h 사용 기록 확인)",
+        "source": "Antigravity CLI + Gemini CLI + GJC · Gemini 앱 토큰 미제공",
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:15:00Z",
-            "tokens": 2123220
-          },
           {
             "t": "2027-01-01T07:20:00Z",
             "tokens": 0
@@ -5833,10 +5829,14 @@
           {
             "t": "2027-01-02T07:10:00Z",
             "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:15:00Z",
+            "tokens": 0
           }
         ],
-        "window_tokens": 3332052,
-        "collection_status": "partial",
+        "window_tokens": 1208832,
+        "collection_status": "ok",
         "last_active_bin": "2027-01-01T10:40:00Z"
       },
       "usage_series": {
@@ -5845,10 +5845,6 @@
         "bin_seconds": 300,
         "span_minutes": 1440,
         "points": [
-          {
-            "t": "2027-01-01T07:15:00Z",
-            "tokens": 0
-          },
           {
             "t": "2027-01-01T07:20:00Z",
             "tokens": 0
@@ -6995,6 +6991,10 @@
           },
           {
             "t": "2027-01-02T07:10:00Z",
+            "tokens": 0
+          },
+          {
+            "t": "2027-01-02T07:15:00Z",
             "tokens": 0
           }
         ],
